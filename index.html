@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#ffffff">
+<title>AiTEN ヒアリングシート</title>
+<style>
+:root {
+  --bg: #F7F7F8;
+  --card: #FFFFFF;
+  --ink: #1C1C1E;
+  --sub: #3A3A3C;
+  --muted: #8A8A8E;
+  --border: #E4E4E7;
+  --border-light: #F0F0F2;
+  --accent: #5E6AD2;
+  --accent-dim: rgba(94,106,210,0.10);
+  --accent-pale: rgba(94,106,210,0.05);
+  --success: #16A34A;
+  --success-dim: rgba(22,163,74,0.10);
+  --danger: #DC2626;
+  --warn: #D97706;
+  --r: 12px;
+  --r-sm: 8px;
+  --hh: 52px;
+  --fh: 72px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{font-size:16px;-webkit-text-size-adjust:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,'Hiragino Kaku Gothic ProN','Noto Sans JP',sans-serif;
+  background:var(--bg);color:var(--ink);
+  min-height:100vh;
+  padding-top:var(--hh);
+  padding-bottom:calc(var(--fh) + 16px + env(safe-area-inset-bottom));
+}
+
+/* ── Header ── */
+.hdr{
+  position:fixed;top:0;left:0;right:0;
+  height:var(--hh);
+  background:rgba(255,255,255,0.94);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;padding:0 16px;gap:10px;
+  z-index:300;
+}
+.hdr-logo{
+  font-size:18px;font-weight:800;letter-spacing:-0.5px;
+  color:var(--ink);flex-shrink:0;
+}
+.hdr-logo span{color:var(--accent)}
+.step-track{
+  flex:1;display:flex;align-items:center;justify-content:center;gap:5px;
+}
+.sd{
+  width:6px;height:6px;border-radius:50%;
+  background:var(--border);transition:all .25s;
+}
+.sd.done{background:var(--success)}
+.sd.active{background:var(--accent);width:18px;border-radius:3px}
+.step-lbl{
+  font-size:12px;color:var(--muted);
+  font-variant-numeric:tabular-nums;flex-shrink:0;min-width:28px;text-align:right;
+}
+
+/* ── Footer ── */
+.ftr{
+  position:fixed;bottom:0;left:0;right:0;
+  padding:10px 16px calc(10px + env(safe-area-inset-bottom));
+  background:rgba(255,255,255,0.95);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border-top:1px solid var(--border);
+  display:flex;gap:8px;z-index:300;
+}
+.btn-back{
+  flex:1;padding:14px;border-radius:var(--r-sm);font-size:15px;font-weight:600;
+  border:1.5px solid var(--border);background:var(--card);color:var(--sub);
+  cursor:pointer;font-family:inherit;transition:background .15s;
+}
+.btn-back:active{background:var(--bg)}
+.btn-next{
+  flex:2;padding:14px;border-radius:var(--r-sm);font-size:15px;font-weight:600;
+  border:none;background:var(--accent);color:#fff;
+  cursor:pointer;font-family:inherit;transition:all .15s;
+}
+.btn-next:active{background:#4a57c8;transform:scale(.99)}
+.btn-submit{
+  flex:2;padding:14px;border-radius:var(--r-sm);font-size:15px;font-weight:600;
+  border:none;background:var(--success);color:#fff;
+  cursor:pointer;font-family:inherit;transition:opacity .15s;
+}
+.btn-submit:active{opacity:.8}
+
+/* ── Main / Sections ── */
+.app{max-width:520px;margin:0 auto;padding:20px 16px}
+.sec{display:none;animation:fsUp .3s ease}
+.sec.active{display:block}
+@keyframes fsUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+.sec-eyebrow{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.sec-badge{
+  font-size:11px;font-weight:600;color:var(--muted);
+  background:var(--border);border-radius:4px;padding:2px 7px;
+}
+.sec-title{
+  font-size:22px;font-weight:700;letter-spacing:-.5px;
+  margin-bottom:18px;line-height:1.2;
+}
+
+/* ── Card ── */
+.card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--r);margin-bottom:10px;overflow:hidden;
+}
+.card-body{padding:16px}
+
+/* ── Field ── */
+.field{margin-bottom:16px}
+.field:last-child{margin-bottom:0}
+.fl{
+  display:block;font-size:11px;font-weight:700;color:var(--muted);
+  text-transform:uppercase;letter-spacing:.7px;margin-bottom:7px;
+}
+.fl .req{color:var(--danger);margin-left:2px}
+.fhint{font-size:12px;color:var(--muted);margin-top:5px;line-height:1.5}
+
+/* ── Inputs (16px = no iOS zoom) ── */
+input[type=text],input[type=number],input[type=email],textarea,select{
+  width:100%;font-size:16px;font-family:inherit;color:var(--ink);
+  background:var(--card);border:1.5px solid var(--border);
+  border-radius:var(--r-sm);padding:12px 14px;outline:none;
+  transition:border-color .15s;-webkit-appearance:none;appearance:none;
+}
+input:focus,textarea:focus,select:focus{border-color:var(--accent)}
+textarea{resize:vertical;min-height:88px;line-height:1.55}
+.input-row{display:flex;gap:0;border:1.5px solid var(--border);border-radius:var(--r-sm);overflow:hidden;transition:border-color .15s}
+.input-row:focus-within{border-color:var(--accent)}
+.input-row input{border:none;border-radius:0;flex:1}
+.input-row input:focus{box-shadow:none}
+.unit{
+  background:var(--bg);color:var(--muted);font-size:13px;
+  padding:12px 12px;border-left:1px solid var(--border);
+  white-space:nowrap;display:flex;align-items:center;
+}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+
+/* ── Chips ── */
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chi{display:none}
+.chl{
+  display:inline-flex;align-items:center;gap:4px;
+  padding:9px 15px;border:1.5px solid var(--border);
+  border-radius:99px;font-size:14px;cursor:pointer;
+  color:var(--sub);transition:all .15s;user-select:none;min-height:40px;
+}
+.chl:hover{border-color:var(--accent);color:var(--accent)}
+.chi:checked+.chl{background:var(--accent);border-color:var(--accent);color:#fff}
+
+/* ── Radio cards ── */
+.rcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px}
+.rci{display:none}
+.rcl{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:12px 8px;
+  border:1.5px solid var(--border);border-radius:10px;
+  cursor:pointer;font-size:13px;color:var(--muted);line-height:1.4;
+  min-height:70px;gap:5px;transition:all .15s;
+}
+.rcl:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-dim)}
+.rci:checked+.rcl{border-color:var(--accent);background:var(--accent-dim);color:var(--accent);font-weight:600}
+.rci-ico{font-size:20px}
+
+/* ── Divider ── */
+.div{border:none;border-top:1px solid var(--border);margin:14px -16px}
+
+/* ── Location ── */
+.loc-wrap{display:flex;gap:8px;align-items:stretch}
+.loc-wrap input{flex:1;min-width:0}
+.btn-gps{
+  flex-shrink:0;padding:12px 13px;
+  background:var(--accent-dim);border:1.5px solid var(--accent);
+  border-radius:var(--r-sm);color:var(--accent);font-size:13px;font-weight:700;
+  cursor:pointer;font-family:inherit;white-space:nowrap;
+  display:flex;align-items:center;gap:4px;transition:all .15s;
+}
+.btn-gps:active{opacity:.7}
+.btn-gps:disabled{opacity:.4;cursor:wait}
+.spin{display:inline-block;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── Photo widget ── */
+.photo-widget{margin-top:10px}
+.photo-btns{display:flex;gap:8px}
+.pbl,.pbr{
+  flex:1;display:flex;align-items:center;justify-content:center;gap:6px;
+  padding:11px 10px;border-radius:var(--r-sm);font-size:14px;font-weight:600;
+  cursor:pointer;font-family:inherit;min-height:44px;transition:opacity .15s;
+}
+.pbl input,.pbr input{display:none}
+.pbl{background:var(--ink);color:#fff;border:none}
+.pbl:active{opacity:.8}
+.pbr{background:var(--card);color:var(--sub);border:1.5px solid var(--border)}
+.pbr:active{background:var(--bg)}
+.pgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.pthumb{position:relative;aspect-ratio:1;border-radius:7px;overflow:hidden;background:var(--bg)}
+.pthumb img{width:100%;height:100%;object-fit:cover;display:block}
+.pthumb-rm{
+  position:absolute;top:3px;right:3px;width:20px;height:20px;
+  border-radius:50%;background:rgba(0,0,0,.55);color:#fff;
+  border:none;font-size:12px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+}
+
+/* ── Info box ── */
+.ibox{
+  background:var(--accent-pale);border-left:3px solid var(--accent);
+  border-radius:0 var(--r-sm) var(--r-sm) 0;
+  padding:11px 13px;font-size:13px;color:var(--sub);line-height:1.6;margin-bottom:12px;
+}
+
+/* ── Pallet examples ── */
+.pex{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:12px}
+.pex-item{
+  display:flex;flex-direction:column;align-items:center;gap:5px;
+  padding:9px 4px;background:var(--bg);border:1px solid var(--border);border-radius:8px;
+}
+.pex-name{font-size:11px;font-weight:600;color:var(--muted)}
+
+/* ── Fork diagram ── */
+.fork-wrap{
+  background:var(--bg);border:1px solid var(--border);
+  border-radius:var(--r-sm);padding:14px;margin-bottom:14px;text-align:center;
+}
+.fork-wrap figcaption{font-size:11px;color:var(--muted);margin-top:6px}
+
+/* ── Attach zone ── */
+.attach-zone{
+  border:2px dashed var(--border);border-radius:var(--r);
+  padding:24px 16px;text-align:center;cursor:pointer;transition:all .15s;
+  margin-top:10px;
+}
+.attach-zone:hover,.attach-zone.drag-over{border-color:var(--accent);background:var(--accent-dim)}
+.attach-icon{font-size:32px;margin-bottom:6px}
+.attach-lbl{font-size:13px;color:var(--muted);line-height:1.6}
+.attach-lbl strong{color:var(--accent)}
+.attach-list{margin-top:10px}
+.attach-item{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 12px;background:var(--card);
+  border:1px solid var(--border);border-radius:var(--r-sm);margin-bottom:6px;font-size:13px;
+}
+.attach-item-ico{font-size:18px;flex-shrink:0}
+.attach-item-name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.attach-item-sz{color:var(--muted);font-size:12px;flex-shrink:0}
+.attach-item-rm{flex-shrink:0;background:none;border:none;color:var(--muted);cursor:pointer;font-size:16px;padding:0 2px}
+
+/* ── Export box ── */
+.export-box{
+  background:#F5F3FF;border:1px solid #C4B5FD;border-radius:var(--r);
+  padding:16px;margin-top:10px;
+}
+.export-box-ttl{font-size:13px;font-weight:700;color:#5B21B6;margin-bottom:4px}
+.export-box-sub{font-size:12px;color:#7C3AED;margin-bottom:12px;line-height:1.5}
+.export-btns{display:flex;flex-direction:column;gap:8px}
+.btn-exp{
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  padding:13px;border-radius:var(--r-sm);font-size:14px;font-weight:600;
+  cursor:pointer;border:none;font-family:inherit;transition:opacity .15s;
+}
+.btn-exp:active{opacity:.8}
+.btn-json{background:#7C3AED;color:#fff}
+.btn-html{background:#0F766E;color:#fff}
+
+/* ── Complete ── */
+.complete{display:none;text-align:center;padding:40px 0 20px}
+.complete.active{display:block;animation:fsUp .4s ease}
+.complete-ico{font-size:64px;margin-bottom:14px}
+.complete-ttl{font-size:24px;font-weight:700;letter-spacing:-.5px;margin-bottom:10px}
+.complete-sub{color:var(--muted);font-size:15px;line-height:1.6;margin-bottom:24px}
+.complete-acts{display:flex;flex-direction:column;gap:10px}
+.btn-outline{
+  padding:13px 20px;border-radius:var(--r-sm);font-size:14px;font-weight:600;
+  border:1.5px solid var(--border);background:var(--card);color:var(--sub);
+  cursor:pointer;font-family:inherit;transition:background .15s;
+}
+.btn-outline:active{background:var(--bg)}
+.summary-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--r);overflow:hidden;margin-top:16px;text-align:left;
+}
+.sum-row{
+  display:flex;padding:10px 14px;
+  border-bottom:1px solid var(--border-light);font-size:13px;gap:12px;
+}
+.sum-row:last-child{border-bottom:none}
+.sum-k{color:var(--muted);min-width:110px;flex-shrink:0;font-size:12px}
+.sum-v{color:var(--ink);word-break:break-all}
+
+/* ── Oil-type conditional ── */
+#oil-type-wrap{display:none}
+
+/* ── Shift detail conditional ── */
+#shift-detail{display:none}
+</style>
+</head>
+<body>
+
+<!-- ── Header ── -->
+<header class="hdr">
+  <div class="hdr-logo">Ai<span>TEN</span></div>
+  <div class="step-track">
+    <div class="sd active" id="sd0"></div>
+    <div class="sd" id="sd1"></div>
+    <div class="sd" id="sd2"></div>
+    <div class="sd" id="sd3"></div>
+    <div class="sd" id="sd4"></div>
+  </div>
+  <div class="step-lbl" id="step-lbl">1/5</div>
+</header>
+
+<!-- ── Main ── -->
+<main class="app">
+
+  <!-- Complete screen -->
+  <div class="complete" id="complete-screen">
+    <div class="complete-ico">🎉</div>
+    <div class="complete-ttl">ヒアリング完了！</div>
+    <div class="complete-sub">ご入力ありがとうございます。<br>担当者より折り返しご連絡いたします。</div>
+    <div class="complete-acts">
+      <button class="btn-outline" onclick="toggleSummary()">📋 入力内容を確認</button>
+      <button class="btn-exp btn-json" onclick="exportJSON()">{ } JSON でエクスポート</button>
+      <button class="btn-exp btn-html" onclick="exportHTML()">🖨️ 印刷用HTMLで出力</button>
+    </div>
+    <div id="summary-wrap" style="display:none">
+      <div class="summary-card" id="summary-table"></div>
+    </div>
+  </div>
+
+  <!-- ①  顧客・基本情報 -->
+  <div class="sec active" id="section-0">
+    <div class="sec-eyebrow"><span class="sec-badge">01</span></div>
+    <h1 class="sec-title">顧客・基本情報</h1>
+
+    <div class="card"><div class="card-body">
+      <div class="field">
+        <label class="fl">顧客名 <span class="req">*</span></label>
+        <input type="text" id="f-company" placeholder="例：竹中工務店" autocomplete="organization">
+      </div>
+      <div class="field">
+        <label class="fl">業界 / 業種</label>
+        <input type="text" id="f-industry" placeholder="例：食品製造、物流、自動車部品">
+      </div>
+    </div></div>
+
+    <div class="card"><div class="card-body">
+      <div class="field">
+        <label class="fl">実施場所</label>
+        <div class="loc-wrap">
+          <input type="text" id="f-location" placeholder="例：大阪府○○市 ○○工場">
+          <button class="btn-gps" id="gps-btn" onclick="getGPSLocation()">📍 現在地</button>
+        </div>
+        <p class="fhint">「現在地」で現在地の住所を自動入力します</p>
+      </div>
+    </div></div>
+
+    <div class="card"><div class="card-body">
+      <div class="field">
+        <label class="fl">ご担当者名</label>
+        <input type="text" id="f-contact" placeholder="例：山田 太郎" autocomplete="name">
+      </div>
+      <div class="field">
+        <label class="fl">メールアドレス</label>
+        <input type="email" id="f-email" placeholder="例：taro@example.co.jp" autocomplete="email" inputmode="email">
+      </div>
+    </div></div>
+  </div>
+
+  <!-- ② 現場環境 -->
+  <div class="sec" id="section-1">
+    <div class="sec-eyebrow"><span class="sec-badge">02</span></div>
+    <h1 class="sec-title">現場環境</h1>
+
+    <div class="card"><div class="card-body">
+      <div class="field">
+        <label class="fl">運用エリア</label>
+        <div class="chips">
+          <input type="radio" name="area" id="area-indoor" class="chi" value="屋内">
+          <label for="area-indoor" class="chl">🏭 屋内</label>
+          <input type="radio" name="area" id="area-outdoor" class="chi" value="屋外">
+          <label for="area-outdoor" class="chl">☀️ 屋外</label>
+          <input type="radio" name="area" id="area-both" class="chi" value="屋内＋屋外">
+          <label for="area-both" class="chl">🔄 両方</label>
+        </div>
+      </div>
+
+      <hr class="div">
+
+      <div class="field">
+        <label class="fl">床面仕様</label>
+        <div class="chips">
+          <input type="checkbox" id="floor-0" class="chi"><label for="floor-0" class="chl">金剛砂仕上げ</label>
+          <input type="checkbox" id="floor-1" class="chi"><label for="floor-1" class="chl">硬化コンクリート</label>
+          <input type="checkbox" id="floor-2" class="chi"><label for="floor-2" class="chl">テラゾー</label>
+          <input type="checkbox" id="floor-3" class="chi"><label for="floor-3" class="chl">環境対応塗装</label>
+          <input type="checkbox" id="floor-4" class="chi"><label for="floor-4" class="chl">床鋼板あり</label>
+        </div>
+        <div class="photo-widget">
+          <div class="photo-btns">
+            <label class="pbl"><input type="file" accept="image/*" capture="environment" onchange="addPhoto(this,'pg-floor')">📷 撮影</label>
+            <label class="pbr"><input type="file" accept="image/*" multiple onchange="addPhoto(this,'pg-floor')">🖼 ライブラリ</label>
+          </div>
+          <div class="pgrid" id="pg-floor"></div>
+        </div>
+      </div>
+    </div></div>
+
+    <div class="card"><div class="card-body">
+      <div class="grid2">
+        <div class="field">
+          <label class="fl">目地幅（上限）</label>
+          <div class="input-row"><input type="number" id="f-joint" placeholder="≤"><span class="unit">mm</span></div>
+          <div class="photo-widget">
+            <div class="photo-btns">
+              <label class="pbl"><input type="file" accept="image/*" capture="environment" onchange="addPhoto(this,'pg-joint')">📷</label>
+              <label class="pbr"><input type="file" accept="image/*" multiple onchange="addPhoto(this,'pg-joint')">🖼</label>
+            </div>
+            <div class="pgrid" id="pg-joint"></div>
+          </div>
+        </div>
+        <div class="field">
+          <label class="fl">段差（上限）</label>
+          <div class="input-row"><input type="number" id="f-step" placeholder="≤"><span class="unit">mm</span></div>
+          <div class="photo-widget">
+            <div class="photo-btns">
+              <label class="pbl"><input type="file" accept="image/*" capture="environment" onchange="addPhoto(this,'pg-step')">📷</label>
+              <label class="pbr"><input type="file" accept="image/*" multiple onchange="addPhoto(this,'pg-step')">🖼</label>
+            </div>
+            <div class="pgrid" id="pg-step"></div>
+          </div>
+        </div>
+      </div>
+
+      <hr class="div">
+
+      <div class="field">
+        <label class="fl">油・液体の有無</label>
+        <div class="chips">
+          <input type="radio" name="oil" id="oil-yes" class="chi" value="あり" onchange="toggleOil()">
+          <label for="oil-yes" class="chl">あり</label>
+          <input type="radio" name="oil" id="oil-no" class="chi" value="なし" onchange="toggleOil()">
+          <label for="oil-no" class="chl">なし</label>
+        </div>
+        <div class="photo-widget">
+          <div class="photo-btns">
+            <label class="pbl"><input type="file" accept="image/*" capture="environment" onchange="addPhoto(this,'pg-oil')">📷 撮影</label>
+            <label class="pbr"><input type="file" accept="image/*" multiple onchange="addPhoto(this,'pg-oil')">🖼 ライブラリ</label>
+          </div>
+          <div class="pgrid" id="pg-oil"></div>
+        </div>
+      </div>
+
+      <div class="field" id="oil-type-wrap">
+        <label class="fl">油・液体の種類</label>
+        <input type="text" id="f-liquid" placeholder="例：切削油、水、食用油など">
+        <div class="photo-widget">
+          <div class="photo-btns">
+            <label class="pbl"><input type="file" accept="image/*" capture="environment" onchange="addPhoto(this,'pg-liquid')">📷 撮影</label>
+            <label class="pbr"><input type="file" accept="image/*" multiple onchange="addPhoto(this,'pg-liquid')">🖼 ライブラリ</label>
+          </div>
+          <div class="pgrid" id="pg-liquid"></div>
+        </div>
+      </div>
+    </div></div>
+
+    <div class="card"><div class="card-body">
+      <div class="field">
+        <label class="fl">床面耐荷重</label>
+        <div class="input-row"><input type="number" id="f-floor-load" placeholder="※2層以上積載時必須"><span class="unit">T/㎡</span></div>
+      </div>
+      <div class="field">
+        <label class="fl">最小通路幅</label>
+        <div class="input-row"><input type="number" id="f-corridor" placeholder="荷置き位置での最小幅"><span class="unit">mm</span></div>
+        <div class="photo-widget">
+          <div class="photo-btns">
+            <label class="pbl"><input type="file" accept="image/*" capture="environment" onchange="addPhoto(this,'pg-corridor')">📷 撮影</label>
+            <label class="pbr"><input type="file" accept="image/*" multiple onchange="addPhoto(this,'pg-corridor')">🖼 ライブラリ</label>
+          </div>
+          <div class="pgrid" id="pg-corridor"></div>
+        </div>
+      </div>
+      <div class="field">
+        <label class="fl">高さ制限（制限高）</label>
+        <div class="input-row"><input type="number" id="f-height-limit" placeholder="最低通過可能高さ"><span class="unit">mm</span></div>
+        <div class="photo-widget">
+          <div class="photo-btns">
+            <label class="pbl"><input type="file" accept="image/*" capture="environment" onchange="addPhoto(this,'pg-height')">📷 撮影</label>
+            <label class="pbr"><input type="file" accept="image/*" multiple onchange="addPhoto(this,'pg-height')">🖼 ライブラリ</label>
+          </div>
+          <div class="pgrid" id="pg-height"></div>
+        </div>
+      </div>
+    </div></div>
+
+    <div class="card"><div class="card-body">
+      <div class="field">
+        <label class="fl">ネットワーク方式</label>
+        <div class="chips">
+          <input type="checkbox" id="net-0" class="chi"><label for="net-0" class="chl">Wi-Fi 2.4GHz</label>
+          <input type="checkbox" id="net-2" class="chi"><label for="net-2" class="chl">5G</label>
+        </div>
+      </div>
+      <div class="field">
+        <label class="fl">ネットワーク補足</label>
+        <input type="text" id="f-net-detail" placeholder="設置条件、構築担当部署など">
+      </div>
+    </div></div>
+
+    <div class="card"><div class="card-body">
+      <div class="field">
+        <label class="fl">充電スタンド電源</label>
+        <div class="chips">
+          <input type="checkbox" id="power-0" class="chi"><label for="power-0" class="chl">200V / 30A</label>
+          <input type="checkbox" id="power-1" class="chi"><label for="power-1" class="chl">100V / 15A</label>
+        </div>
+        <div class="photo-widget">
+          <div class="photo-btns">
+            <label class="pbl"><input type="file" accept="image/*" capture="environment" onchange="addPhoto(this,'pg-power')">📷 充電地点を撮影</label>
+            <label class="pbr"><input type="file" accept="image/*" multiple onchange="addPhoto(this,'pg-power')">🖼 ライブラリ</label>
+          </div>
+          <div class="pgrid" id="pg-power"></div>
+        </div>
+      </div>
+    </div></div>
+
+    <div class="card"><div class="card-body">
+      <div class="field">
+        <label class="fl">特殊環境・要望</label>
+        <div class="chips">
+          <input type="checkbox" id="env-0" class="chi"><label for="env-0" class="chl">🌡️ 高温</label>
+          <input type="checkbox" id="env-1" class="chi"><label for="env-1" class="chl">❄️ 冷凍・冷蔵</label>
+          <input type="checkbox" id="env-2" class="chi"><label for="env-2" class="chl">💧 結露</label>
+          <input type="checkbox" id="env-3" class="chi"><label for="env-3" class="chl">💥 防爆</label>
+          <input type="checkbox" id="env-4" class="chi"><label for="env-4" class="chl">🛡️ 防塵</label>
+          <input type="checkbox" id="env-5" class="chi"><label for="env-5" class="chl">🧪 クリーンルーム</label>
+        </div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- ③ 荷物・積載物情報 -->
+  <div class="sec" id="section-2">
+    <div class="sec-eyebrow"><span class="sec-badge">03</span></div>
+    <h1 class="sec-title">荷物・積載物情報</h1>
+
+    <div class="card"><div class="card-body">
+      <div class="field">
+        <label class="fl">品名</label>
+        <input type="text" id="f-item-name" placeholder="例：自動車部品、食品箱、化学薬品など">
+        <div class="photo-widget">
+          <div class="photo-btns">
+            <label class="pbl"><input type="file" accept="image/*" capture="environment" onchange="addPhoto(this,'pg-item')">📷 撮影</label>
+            <label class="pbr"><input type="file" accept="image/*" multiple onchange="addPhoto(this,'pg-item')">🖼 ライブラリ</label>
+          </div>
+          <div class="pgrid" id="pg-item"></div>
+        </div>
+      </div>
+
+      <hr class="div">
+
+      <div class="field">
+        <label class="fl">貨物寸法（L × W × H）</label>
+        <div class="grid3">
+          <div class="input-row"><input type="number" id="f-cargo-l" placeholder="L"><span class="unit">mm</span></div>
+          <div class="input-row"><input type="number" id="f-cargo-w" placeholder="W"><span class="unit">mm</span></div>
+          <div class="input-row"><input type="number" id="f-cargo-h" placeholder="H"><span class="unit">mm</span></div>
+        </div>
+        <div class="photo-widget">
+          <div class="photo-btns">
+            <label class="pbl"><input type="file" accept="image/*" capture="environment" onchange="addPhoto(this,'pg-cargo')">📷 撮影</label>
+            <label class="pbr"><input type="file" accept="image/*" multiple onchange="addPhoto(this,'pg-cargo')">🖼 ライブラリ</label>
+          </div>
+          <div class="pgrid" id="pg-cargo"></div>
+        </div>
+      </div>
+
+      <hr class="div">
+
+      <div class="grid2">
+        <div class="field">
+          <label class="fl">最大積載重量</label>
+          <div class="input-row"><input type="number" id="f-cargo-kg" placeholder="最大重量"><span class="unit">kg</span></div>
+        </div>
+        <div class="field">
+          <label class="fl">表面温度</label>
+          <div class="input-row"><input type="number" id="f-surface-temp" placeholder="常温=空白可"><span class="unit">℃</span></div>
+        </div>
+      </div>
+
+      <hr class="div">
+
+      <div class="field">
+        <label class="fl">荷姿</label>
+        <div class="chips">
+          <input type="checkbox" id="shape-0" class="chi"><label for="shape-0" class="chl">オーバーハング</label>
+          <input type="checkbox" id="shape-1" class="chi"><label for="shape-1" class="chl">フィルム梱包</label>
+          <input type="checkbox" id="shape-2" class="chi"><label for="shape-2" class="chl">偏荷重</label>
+        </div>
+        <div class="photo-widget">
+          <div class="photo-btns">
+            <label class="pbl"><input type="file" accept="image/*" capture="environment" onchange="addPhoto(this,'pg-shape')">📷 撮影</label>
+            <label class="pbr"><input type="file" accept="image/*" multiple onchange="addPhoto(this,'pg-shape')">🖼 ライブラリ</label>
+          </div>
+          <div class="pgrid" id="pg-shape"></div>
+        </div>
+      </div>
+    </div></div>
+
+    <div class="card"><div class="card-body">
+      <label class="fl" style="margin-bottom:10px">パレット種別</label>
+
+      <!-- Pallet example diagrams -->
+      <div class="pex">
+        <div class="pex-item">
+          <svg width="64" height="46" viewBox="0 0 64 46" fill="none">
+            <rect x="1" y="1" width="62" height="44" rx="2" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.2"/>
+            <rect x="7" y="7" width="50" height="9" rx="1.5" fill="#d1d5db" stroke="#9ca3af" stroke-width=".8"/>
+            <rect x="7" y="19" width="50" height="9" rx="1.5" fill="#d1d5db" stroke="#9ca3af" stroke-width=".8"/>
+            <rect x="7" y="31" width="50" height="9" rx="1.5" fill="#d1d5db" stroke="#9ca3af" stroke-width=".8"/>
+          </svg>
+          <span class="pex-name">川の字</span>
+        </div>
+        <div class="pex-item">
+          <svg width="64" height="46" viewBox="0 0 64 46" fill="none">
+            <rect x="1" y="1" width="62" height="44" rx="2" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.2"/>
+            <rect x="7" y="7" width="22" height="14" rx="1.5" fill="#d1d5db" stroke="#9ca3af" stroke-width=".8"/>
+            <rect x="35" y="7" width="22" height="14" rx="1.5" fill="#d1d5db" stroke="#9ca3af" stroke-width=".8"/>
+            <rect x="7" y="26" width="22" height="14" rx="1.5" fill="#d1d5db" stroke="#9ca3af" stroke-width=".8"/>
+            <rect x="35" y="26" width="22" height="14" rx="1.5" fill="#d1d5db" stroke="#9ca3af" stroke-width=".8"/>
+          </svg>
+          <span class="pex-name">田の字</span>
+        </div>
+        <div class="pex-item">
+          <svg width="64" height="46" viewBox="0 0 64 46" fill="none">
+            <rect x="1" y="18" width="62" height="22" rx="1" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.2"/>
+            <line x1="1" y1="18" x2="1" y2="3" stroke="#d1d5db" stroke-width="1.2"/>
+            <line x1="63" y1="18" x2="63" y2="3" stroke="#d1d5db" stroke-width="1.2"/>
+            <line x1="1" y1="3" x2="63" y2="3" stroke="#d1d5db" stroke-width="1.2"/>
+            <line x1="1" y1="9" x2="63" y2="9" stroke="#d1d5db" stroke-width=".8"/>
+            <line x1="1" y1="14" x2="63" y2="14" stroke="#d1d5db" stroke-width=".8"/>
+            <line x1="14" y1="3" x2="14" y2="18" stroke="#d1d5db" stroke-width=".8"/>
+            <line x1="27" y1="3" x2="27" y2="18" stroke="#d1d5db" stroke-width=".8"/>
+            <line x1="40" y1="3" x2="40" y2="18" stroke="#d1d5db" stroke-width=".8"/>
+            <line x1="50" y1="3" x2="50" y2="18" stroke="#d1d5db" stroke-width=".8"/>
+            <circle cx="12" cy="42" r="3" fill="#e5e7eb" stroke="#9ca3af" stroke-width="1"/>
+            <circle cx="52" cy="42" r="3" fill="#e5e7eb" stroke="#9ca3af" stroke-width="1"/>
+          </svg>
+          <span class="pex-name">カゴ車</span>
+        </div>
+        <div class="pex-item">
+          <svg width="64" height="46" viewBox="0 0 64 46" fill="none">
+            <rect x="1" y="1" width="62" height="44" rx="2" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.2"/>
+            <text x="32" y="28" text-anchor="middle" font-size="16" fill="#9ca3af">?</text>
+          </svg>
+          <span class="pex-name">その他</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="rcards">
+          <div><input type="radio" name="pallet" id="p0" class="rci" value="川の字"><label for="p0" class="rcl"><span class="rci-ico">☰</span>川の字</label></div>
+          <div><input type="radio" name="pallet" id="p1" class="rci" value="田の字"><label for="p1" class="rcl"><span class="rci-ico">⊞</span>田の字</label></div>
+          <div><input type="radio" name="pallet" id="p2" class="rci" value="カゴ車"><label for="p2" class="rcl"><span class="rci-ico">🧺</span>カゴ車</label></div>
+          <div><input type="radio" name="pallet" id="p3" class="rci" value="その他"><label for="p3" class="rcl"><span class="rci-ico">📦</span>その他</label></div>
+        </div>
+        <div class="photo-widget">
+          <div class="photo-btns">
+            <label class="pbl"><input type="file" accept="image/*" capture="environment" onchange="addPhoto(this,'pg-pallet')">📷 パレット撮影</label>
+            <label class="pbr"><input type="file" accept="image/*" multiple onchange="addPhoto(this,'pg-pallet')">🖼 ライブラリ</label>
+          </div>
+          <div class="pgrid" id="pg-pallet"></div>
+        </div>
+      </div>
+
+      <hr class="div">
+
+      <div class="field">
+        <label class="fl">パレット外形寸法（L × W × H）</label>
+        <div class="grid3">
+          <div class="input-row"><input type="number" id="f-pal-l" placeholder="L"><span class="unit">mm</span></div>
+          <div class="input-row"><input type="number" id="f-pal-w" placeholder="W"><span class="unit">mm</span></div>
+          <div class="input-row"><input type="number" id="f-pal-h" placeholder="H"><span class="unit">mm</span></div>
+        </div>
+      </div>
+      <div class="field">
+        <label class="fl">本体色</label>
+        <input type="text" id="f-pallet-color" placeholder="例：木目、白、青など">
+      </div>
+    </div></div>
+
+    <!-- Fork dimensions -->
+    <div class="card"><div class="card-body">
+      <div class="ibox">フォーク差し込み部の寸法（W1〜W3、H2、H3）を以下に記入ください。パレット図面の添付も可。</div>
+
+      <!-- W1/W2 diagram -->
+      <figure class="fork-wrap">
+        <svg width="100%" viewBox="0 0 360 170" xmlns="http://www.w3.org/2000/svg">
+          <rect x="20" y="24" width="320" height="20" rx="2" fill="#d1d5db" stroke="#6b7280" stroke-width="1.2"/>
+          <rect x="20" y="44" width="72" height="64" rx="1" fill="#e5e7eb" stroke="#6b7280" stroke-width="1.2"/>
+          <rect x="144" y="44" width="72" height="64" rx="1" fill="#e5e7eb" stroke="#6b7280" stroke-width="1.2"/>
+          <rect x="268" y="44" width="72" height="64" rx="1" fill="#e5e7eb" stroke="#6b7280" stroke-width="1.2"/>
+          <rect x="20" y="108" width="320" height="14" rx="2" fill="#d1d5db" stroke="#6b7280" stroke-width="1.2"/>
+          <!-- W1 -->
+          <line x1="20" y1="138" x2="340" y2="138" stroke="#5E6AD2" stroke-width="1.5"/>
+          <line x1="20" y1="133" x2="20" y2="143" stroke="#5E6AD2" stroke-width="1.5"/>
+          <line x1="340" y1="133" x2="340" y2="143" stroke="#5E6AD2" stroke-width="1.5"/>
+          <text x="180" y="152" text-anchor="middle" font-size="11" font-weight="bold" fill="#5E6AD2" font-family="-apple-system,sans-serif">W1（フォーク向き面幅）</text>
+          <!-- W2 -->
+          <line x1="92" y1="72" x2="144" y2="72" stroke="#D97706" stroke-width="1.5"/>
+          <line x1="92" y1="67" x2="92" y2="77" stroke="#D97706" stroke-width="1.5"/>
+          <line x1="144" y1="67" x2="144" y2="77" stroke="#D97706" stroke-width="1.5"/>
+          <text x="118" y="65" text-anchor="middle" font-size="11" font-weight="bold" fill="#D97706" font-family="-apple-system,sans-serif">W2</text>
+          <!-- W3 -->
+          <line x1="144" y1="90" x2="216" y2="90" stroke="#7C3AED" stroke-width="1.5"/>
+          <line x1="144" y1="85" x2="144" y2="95" stroke="#7C3AED" stroke-width="1.5"/>
+          <line x1="216" y1="85" x2="216" y2="95" stroke="#7C3AED" stroke-width="1.5"/>
+          <text x="180" y="83" text-anchor="middle" font-size="11" font-weight="bold" fill="#7C3AED" font-family="-apple-system,sans-serif">W3</text>
+          <!-- H2 -->
+          <line x1="348" y1="44" x2="348" y2="108" stroke="#16A34A" stroke-width="1.5"/>
+          <line x1="343" y1="44" x2="353" y2="44" stroke="#16A34A" stroke-width="1.5"/>
+          <line x1="343" y1="108" x2="353" y2="108" stroke="#16A34A" stroke-width="1.5"/>
+          <text x="355" y="80" text-anchor="start" font-size="11" font-weight="bold" fill="#16A34A" font-family="-apple-system,sans-serif">H2</text>
+          <!-- H3 -->
+          <line x1="348" y1="108" x2="348" y2="122" stroke="#DC2626" stroke-width="1.5"/>
+          <line x1="343" y1="108" x2="353" y2="108" stroke="#DC2626" stroke-width="1.5"/>
+          <line x1="343" y1="122" x2="353" y2="122" stroke="#DC2626" stroke-width="1.5"/>
+          <text x="355" y="119" text-anchor="start" font-size="11" font-weight="bold" fill="#DC2626" font-family="-apple-system,sans-serif">H3</text>
+        </svg>
+        <figcaption>フォーク差し込み部 断面参照図</figcaption>
+      </figure>
+
+      <div class="grid3" style="margin-bottom:10px">
+        <div class="field" style="margin-bottom:0">
+          <label class="fl" style="color:#5E6AD2">W1</label>
+          <div class="input-row"><input type="number" id="f-w1"><span class="unit">mm</span></div>
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label class="fl" style="color:#D97706">W2</label>
+          <div class="input-row"><input type="number" id="f-w2"><span class="unit">mm</span></div>
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label class="fl" style="color:#7C3AED">W3</label>
+          <div class="input-row"><input type="number" id="f-w3"><span class="unit">mm</span></div>
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label class="fl" style="color:#16A34A">H2</label>
+          <div class="input-row"><input type="number" id="f-h2"><span class="unit">mm</span></div>
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label class="fl" style="color:#DC2626">H3</label>
+          <div class="input-row"><input type="number" id="f-h3"><span class="unit">mm</span></div>
+        </div>
+      </div>
+
+      <div class="photo-widget">
+        <div class="photo-btns">
+          <label class="pbl"><input type="file" accept="image/*" capture="environment" onchange="addPhoto(this,'pg-fork')">📷 差し込み部を撮影</label>
+          <label class="pbr"><input type="file" accept="image/*" multiple onchange="addPhoto(this,'pg-fork')">🖼 ライブラリ</label>
+        </div>
+        <div class="pgrid" id="pg-fork"></div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- ④ プロセス・搬送仕様 -->
+  <div class="sec" id="section-3">
+    <div class="sec-eyebrow"><span class="sec-badge">04</span></div>
+    <h1 class="sec-title">プロセス・搬送仕様</h1>
+
+    <div class="card"><div class="card-body">
+      <div class="field">
+        <label class="fl">搬送元 — ステーション構成・連携設備</label>
+        <textarea id="f-from-station" placeholder="アーム／コンベヤ／自動棚など。受渡幅・高さ・精度も記載。（図面添付推奨）"></textarea>
+        <div class="photo-widget">
+          <div class="photo-btns">
+            <label class="pbl"><input type="file" accept="image/*" capture="environment" onchange="addPhoto(this,'pg-from-st')">📷 撮影</label>
+            <label class="pbr"><input type="file" accept="image/*" multiple onchange="addPhoto(this,'pg-from-st')">🖼 ライブラリ</label>
+          </div>
+          <div class="pgrid" id="pg-from-st"></div>
+        </div>
+      </div>
+      <hr class="div">
+      <div class="field">
+        <label class="fl">搬送元 — 上位/周辺システム連携・タスク指示方式</label>
+        <textarea id="f-from-system" placeholder="WMS、WCS、PLCなどとの連携方式、指示タイミング等"></textarea>
+      </div>
+    </div></div>
+
+    <div class="card"><div class="card-body">
+      <div class="field">
+        <label class="fl">経由設備</label>
+        <textarea id="f-via" placeholder="シャッター（幅×高さ、連携方式）、エレベータ（かご内寸法・敷居隙間・着床段差・耐荷重・連携方式）など"></textarea>
+        <div class="photo-widget">
+          <div class="photo-btns">
+            <label class="pbl"><input type="file" accept="image/*" capture="environment" onchange="addPhoto(this,'pg-via')">📷 撮影</label>
+            <label class="pbr"><input type="file" accept="image/*" multiple onchange="addPhoto(this,'pg-via')">🖼 ライブラリ</label>
+          </div>
+          <div class="pgrid" id="pg-via"></div>
+        </div>
+      </div>
+    </div></div>
+
+    <div class="card"><div class="card-body">
+      <div class="field">
+        <label class="fl">搬送先 — ステーション概要・連携設備</label>
+        <textarea id="f-to-station" placeholder="ロボットアーム／コンベア等。受渡間口・高さ・停止精度も記載。（図面添付推奨）"></textarea>
+        <div class="photo-widget">
+          <div class="photo-btns">
+            <label class="pbl"><input type="file" accept="image/*" capture="environment" onchange="addPhoto(this,'pg-to-st')">📷 撮影</label>
+            <label class="pbr"><input type="file" accept="image/*" multiple onchange="addPhoto(this,'pg-to-st')">🖼 ライブラリ</label>
+          </div>
+          <div class="pgrid" id="pg-to-st"></div>
+        </div>
+      </div>
+      <hr class="div">
+      <div class="field">
+        <label class="fl">搬送先 — 保管形態</label>
+        <div class="chips">
+          <input type="radio" name="storage" id="store-0" class="chi" value="平置き"><label for="store-0" class="chl">平置き</label>
+          <input type="radio" name="storage" id="store-1" class="chi" value="段積み"><label for="store-1" class="chl">段積み</label>
+          <input type="radio" name="storage" id="store-2" class="chi" value="ラック"><label for="store-2" class="chl">ラック</label>
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="field">
+          <label class="fl">段積み段数</label>
+          <div class="input-row"><input type="number" id="f-stack-level" placeholder=""><span class="unit">段</span></div>
+        </div>
+        <div class="field">
+          <label class="fl">保管容量</label>
+          <input type="text" id="f-storage-cap" placeholder="例：200パレット">
+        </div>
+      </div>
+      <div class="field">
+        <label class="fl">システム連携仕様（搬送先）</label>
+        <textarea id="f-to-system" placeholder="WMS、WCSなどとの連携要件"></textarea>
+      </div>
+    </div></div>
+
+    <div class="card"><div class="card-body">
+      <div class="field">
+        <label class="fl">搬送能力</label>
+        <div class="grid2">
+          <div>
+            <label class="fl" style="font-size:10px">搬送数</label>
+            <div class="input-row"><input type="number" id="f-capacity" placeholder="数量"><span class="unit">palet/h</span></div>
+          </div>
+          <div>
+            <label class="fl" style="font-size:10px">対象ライン数</label>
+            <input type="number" id="f-lines" placeholder="">
+          </div>
+        </div>
+      </div>
+      <hr class="div">
+      <div class="field">
+        <label class="fl">稼働時間</label>
+        <div class="chips" style="margin-bottom:10px">
+          <input type="radio" name="wh" id="wh-24h" class="chi" value="24h連続" onchange="toggleShift()"><label for="wh-24h" class="chl">24h 連続</label>
+          <input type="radio" name="wh" id="wh-shift" class="chi" value="シフト" onchange="toggleShift()"><label for="wh-shift" class="chl">シフト制</label>
+        </div>
+        <div id="shift-detail">
+          <div class="grid2">
+            <div>
+              <label class="fl" style="font-size:10px">稼働開始</label>
+              <input type="text" id="f-start" placeholder="例：08:00">
+            </div>
+            <div>
+              <label class="fl" style="font-size:10px">稼働終了</label>
+              <input type="text" id="f-end" placeholder="例：20:00">
+            </div>
+          </div>
+        </div>
+      </div>
+      <hr class="div">
+      <div class="field">
+        <label class="fl">システム要件</label>
+        <div class="chips" style="margin-bottom:10px">
+          <input type="checkbox" id="sys-0" class="chi"><label for="sys-0" class="chl">在庫ロケーション管理</label>
+          <input type="checkbox" id="sys-1" class="chi"><label for="sys-1" class="chl">WMS連携</label>
+          <input type="checkbox" id="sys-2" class="chi"><label for="sys-2" class="chl">WCS連携</label>
+        </div>
+        <textarea id="f-sys-detail" placeholder="管理対象情報（品番など）、その他連携要件を記載"></textarea>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- ⑤ その他・添付資料 -->
+  <div class="sec" id="section-4">
+    <div class="sec-eyebrow"><span class="sec-badge">05</span></div>
+    <h1 class="sec-title">その他・添付資料</h1>
+
+    <div class="card"><div class="card-body">
+      <div class="field">
+        <label class="fl">その他ご提案・ご要望</label>
+        <textarea id="f-other" rows="4" placeholder="ご自由にご記載ください"></textarea>
+      </div>
+    </div></div>
+
+    <div class="card"><div class="card-body">
+      <div class="ibox"><strong>📎 添付資料チェックリスト</strong><br>以下をご提出いただけるとスムーズにご提案できます。</div>
+      <div class="field">
+        <div class="chips">
+          <input type="checkbox" id="att-0" class="chi"><label for="att-0" class="chl">✅ 工場CAD図面</label>
+          <input type="checkbox" id="att-1" class="chi"><label for="att-1" class="chl">✅ ラック・設備図面・写真</label>
+          <input type="checkbox" id="att-2" class="chi"><label for="att-2" class="chl">✅ 荷物・積載物の図面・写真</label>
+        </div>
+      </div>
+      <div class="field">
+        <label class="fl">ファイルを添付</label>
+        <div class="attach-zone" id="attach-zone" onclick="document.getElementById('attach-input').click()">
+          <div class="attach-icon">📂</div>
+          <div class="attach-lbl">タップしてファイルを選択<br><strong>またはドラッグ＆ドロップ</strong><br><span style="font-size:11px">PDF・画像・CAD・Excel 対応</span></div>
+        </div>
+        <input type="file" id="attach-input" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.dwg,.dxf,.xlsx,.xls,.docx,.zip" style="display:none" onchange="handleAttach(this)">
+        <div class="attach-list" id="attach-list"></div>
+      </div>
+    </div></div>
+
+    <div class="export-box">
+      <div class="export-box-ttl">📥 データのエクスポート</div>
+      <div class="export-box-sub">入力内容・写真・添付ファイルをまとめて保存できます</div>
+      <div class="export-btns">
+        <button class="btn-exp btn-json" onclick="exportJSON()">{ } JSON でエクスポート</button>
+        <button class="btn-exp btn-html" onclick="exportHTML()">🖨️ 印刷用HTML で出力</button>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- ── Footer navigation ── -->
+<footer class="ftr" id="ftr">
+  <button class="btn-back" id="btn-back" onclick="goBack()" style="display:none">← 戻る</button>
+  <button class="btn-next" id="btn-next" onclick="goNext()">次へ →</button>
+</footer>
+
+<script>
+// ── State ──
+let cur = 0;
+const TOTAL = 5;
+const done = [false,false,false,false,false];
+
+// ── Navigation ──
+function goNext(){
+  if(cur===4){ doSubmit(); return; }
+  done[cur]=true;
+  navigate(cur+1);
+}
+function goBack(){
+  if(cur===0) return;
+  navigate(cur-1);
+}
+function navigate(idx){
+  document.getElementById('section-'+cur).classList.remove('active');
+  cur=idx;
+  document.getElementById('section-'+cur).classList.add('active');
+  updateHeader();
+  updateFooter();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function doSubmit(){
+  done[4]=true;
+  document.getElementById('section-4').classList.remove('active');
+  document.getElementById('complete-screen').classList.add('active');
+  document.getElementById('ftr').style.display='none';
+  updateHeader();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function updateHeader(){
+  for(let i=0;i<TOTAL;i++){
+    const d=document.getElementById('sd'+i);
+    d.className='sd';
+    if(i<cur||done[i]) d.classList.add('done');
+    if(i===cur) d.classList.add('active');
+  }
+  document.getElementById('step-lbl').textContent=(cur+1)+'/'+TOTAL;
+}
+function updateFooter(){
+  const back=document.getElementById('btn-back');
+  const next=document.getElementById('btn-next');
+  back.style.display = cur===0 ? 'none' : 'block';
+  if(cur===4){
+    next.textContent='✓ 送信する';
+    next.className='btn-submit';
+  } else {
+    next.textContent='次へ →';
+    next.className='btn-next';
+  }
+}
+
+// ── GPS geolocation ──
+async function getGPSLocation(){
+  if(!navigator.geolocation){
+    alert('このブラウザは位置情報に対応していません');return;
+  }
+  const btn=document.getElementById('gps-btn');
+  btn.innerHTML='<span class="spin">⟳</span> 取得中...';
+  btn.disabled=true;
+  try{
+    const pos = await new Promise((resolve,reject)=>{
+      navigator.geolocation.getCurrentPosition(resolve,reject,{enableHighAccuracy:true,timeout:12000});
+    });
+    const {latitude:lat,longitude:lon}=pos.coords;
+    let addr=`${lat.toFixed(5)}, ${lon.toFixed(5)}`;
+    try{
+      const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&accept-language=ja`,
+        {headers:{'Accept-Language':'ja'}});
+      const d=await r.json();
+      if(d.display_name) addr=d.display_name;
+    } catch(_){}
+    document.getElementById('f-location').value=addr;
+  } catch(e){
+    if(e.code===1) alert('位置情報の許可が必要です。\nブラウザの設定から「位置情報」を許可してください。');
+    else alert('現在地の取得に失敗しました: '+e.message);
+  } finally{
+    btn.innerHTML='📍 現在地';
+    btn.disabled=false;
+  }
+}
+
+// ── Oil type toggle ──
+function toggleOil(){
+  const yes=document.getElementById('oil-yes').checked;
+  document.getElementById('oil-type-wrap').style.display=yes?'block':'none';
+}
+
+// ── Shift toggle ──
+function toggleShift(){
+  const shift=document.getElementById('wh-shift').checked;
+  document.getElementById('shift-detail').style.display=shift?'block':'none';
+}
+
+// ── Photo upload ──
+const photoStore={};
+function addPhoto(input,gridId){
+  if(!photoStore[gridId]) photoStore[gridId]=[];
+  const grid=document.getElementById(gridId);
+  Array.from(input.files).forEach(file=>{
+    const reader=new FileReader();
+    reader.onload=e=>{
+      const idx=photoStore[gridId].length;
+      photoStore[gridId].push({name:file.name,dataUrl:e.target.result});
+      const t=document.createElement('div');
+      t.className='pthumb';
+      t.innerHTML=`<img src="${e.target.result}" alt="${file.name}"><button class="pthumb-rm" onclick="rmPhoto('${gridId}',${idx},this.parentElement)">✕</button>`;
+      grid.appendChild(t);
+    };
+    reader.readAsDataURL(file);
+  });
+  input.value='';
+}
+function rmPhoto(gridId,idx,el){
+  if(photoStore[gridId]) photoStore[gridId][idx]=null;
+  el.remove();
+}
+
+// ── File attachment ──
+const attachedFiles=[];
+function handleAttach(input){
+  const list=document.getElementById('attach-list');
+  Array.from(input.files).forEach(file=>{
+    const idx=attachedFiles.length;
+    const reader=new FileReader();
+    reader.onload=e=>{
+      attachedFiles.push({name:file.name,size:file.size,type:file.type,dataUrl:e.target.result});
+      addAttachItem(idx,file.name,file.size,list);
+    };
+    reader.readAsDataURL(file);
+  });
+  input.value='';
+}
+function addAttachItem(idx,name,size,list){
+  const icon=name.endsWith('.pdf')?'📄':name.match(/\.(png|jpg|jpeg|webp)$/i)?'🖼️':
+    name.match(/\.(xlsx|xls)$/i)?'📊':name.match(/\.(dwg|dxf)$/i)?'📐':'📁';
+  const sz=size>1024*1024?(size/1024/1024).toFixed(1)+' MB':(size/1024).toFixed(0)+' KB';
+  const item=document.createElement('div');
+  item.className='attach-item';
+  item.id='ati-'+idx;
+  item.innerHTML=`<span class="attach-item-ico">${icon}</span><span class="attach-item-name" title="${name}">${name}</span><span class="attach-item-sz">${sz}</span><button class="attach-item-rm" onclick="rmAttach(${idx})">✕</button>`;
+  list.appendChild(item);
+}
+function rmAttach(idx){
+  attachedFiles[idx]=null;
+  const el=document.getElementById('ati-'+idx);
+  if(el) el.remove();
+}
+
+// Drag-and-drop
+document.addEventListener('DOMContentLoaded',()=>{
+  const zone=document.getElementById('attach-zone');
+  if(!zone) return;
+  zone.addEventListener('dragover',e=>{e.preventDefault();zone.classList.add('drag-over')});
+  zone.addEventListener('dragleave',()=>zone.classList.remove('drag-over'));
+  zone.addEventListener('drop',e=>{
+    e.preventDefault();zone.classList.remove('drag-over');
+    const list=document.getElementById('attach-list');
+    Array.from(e.dataTransfer.files).forEach(file=>{
+      const idx=attachedFiles.length;
+      const reader=new FileReader();
+      reader.onload=ev=>{
+        attachedFiles.push({name:file.name,size:file.size,type:file.type,dataUrl:ev.target.result});
+        addAttachItem(idx,file.name,file.size,list);
+      };
+      reader.readAsDataURL(file);
+    });
+  });
+});
+
+// ── Summary / Complete ──
+function toggleSummary(){
+  const w=document.getElementById('summary-wrap');
+  w.style.display=w.style.display==='none'?'block':'none';
+  if(w.style.display==='block') buildSummary();
+}
+
+// ── Helpers ──
+function v(id){const el=document.getElementById(id);return el?el.value.trim():''}
+function rv(name){const el=document.querySelector(`input[name="${name}"]:checked`);return el?el.value:''}
+function cv(pairs){
+  return pairs.filter(p=>{const[id]=p.split(':');const el=document.getElementById(id);return el&&el.checked})
+    .map(p=>p.split(':')[1]).join('、')||''
+}
+function dims(a,b,c){const l=v(a),w=v(b),h=v(c);if(!l&&!w&&!h)return'';return`${l||'?'}×${w||'?'}×${h||'?'} mm`}
+
+function buildSummary(){
+  const rows=[
+    ['顧客名',v('f-company')],['業界/業種',v('f-industry')],
+    ['実施場所',v('f-location')],['担当者',v('f-contact')],['メール',v('f-email')],
+    ['運用エリア',rv('area')],
+    ['床面仕様',cv(['floor-0:金剛砂仕上げ','floor-1:硬化コンクリート','floor-2:テラゾー','floor-3:環境対応塗装','floor-4:床鋼板あり'])],
+    ['目地幅(上限)',v('f-joint')?v('f-joint')+' mm':''],
+    ['段差(上限)',v('f-step')?v('f-step')+' mm':''],
+    ['油・液体の有無',rv('oil')],['油・液体の種類',v('f-liquid')],
+    ['床面耐荷重',v('f-floor-load')?v('f-floor-load')+' T/㎡':''],
+    ['最小通路幅',v('f-corridor')?v('f-corridor')+' mm':''],
+    ['高さ制限',v('f-height-limit')?v('f-height-limit')+' mm':''],
+    ['ネットワーク',cv(['net-0:Wi-Fi 2.4GHz','net-2:5G'])],
+    ['充電電源',cv(['power-0:200V/30A','power-1:100V/15A'])],
+    ['特殊環境',cv(['env-0:高温','env-1:冷凍・冷蔵','env-2:結露','env-3:防爆','env-4:防塵','env-5:クリーンルーム'])],
+    ['品名',v('f-item-name')],
+    ['貨物寸法',dims('f-cargo-l','f-cargo-w','f-cargo-h')],
+    ['最大積載重量',v('f-cargo-kg')?v('f-cargo-kg')+' kg':''],
+    ['荷姿',cv(['shape-0:オーバーハング','shape-1:フィルム梱包','shape-2:偏荷重'])],
+    ['パレット種別',rv('pallet')],
+    ['パレット外形',dims('f-pal-l','f-pal-w','f-pal-h')],
+    ['W1',v('f-w1')?v('f-w1')+' mm':''],['W2',v('f-w2')?v('f-w2')+' mm':''],
+    ['W3',v('f-w3')?v('f-w3')+' mm':''],['H2',v('f-h2')?v('f-h2')+' mm':''],
+    ['H3',v('f-h3')?v('f-h3')+' mm':''],
+    ['搬送元ステーション',v('f-from-station')],['搬送元上位システム',v('f-from-system')],
+    ['経由設備',v('f-via')],['搬送先ステーション',v('f-to-station')],
+    ['搬送先保管形態',rv('storage')],
+    ['段積み段数',v('f-stack-level')?v('f-stack-level')+' 段':''],
+    ['搬送能力',v('f-capacity')?v('f-capacity')+' palet/h'+(v('f-lines')?' × '+v('f-lines')+' ライン':''):''],
+    ['稼働時間',rv('wh')],['その他要望',v('f-other')],
+    ['添付資料確認',cv(['att-0:工場CAD図面','att-1:ラック設備図面写真','att-2:荷物図面写真'])],
+  ].filter(r=>r[1]);
+  const tb=document.getElementById('summary-table');
+  tb.innerHTML=rows.map(r=>`<div class="sum-row"><span class="sum-k">${r[0]}</span><span class="sum-v">${r[1]}</span></div>`).join('');
+}
+
+// ── Export: collect data ──
+function collectData(){
+  return {
+    exportedAt:new Date().toISOString(),
+    s1:{顧客名:v('f-company'),業界業種:v('f-industry'),実施場所:v('f-location'),担当者:v('f-contact'),メール:v('f-email')},
+    s2:{
+      運用エリア:rv('area'),
+      床面仕様:cv(['floor-0:金剛砂仕上げ','floor-1:硬化コンクリート','floor-2:テラゾー','floor-3:環境対応塗装','floor-4:床鋼板あり']),
+      目地幅mm:v('f-joint'),段差mm:v('f-step'),
+      油液体有無:rv('oil'),油液体種類:v('f-liquid'),
+      床面耐荷重:v('f-floor-load'),最小通路幅mm:v('f-corridor'),高さ制限mm:v('f-height-limit'),
+      ネットワーク:cv(['net-0:Wi-Fi 2.4GHz','net-2:5G']),ネットワーク補足:v('f-net-detail'),
+      充電電源:cv(['power-0:200V/30A','power-1:100V/15A']),
+      特殊環境:cv(['env-0:高温','env-1:冷凍・冷蔵','env-2:結露','env-3:防爆','env-4:防塵','env-5:クリーンルーム']),
+    },
+    s3:{
+      品名:v('f-item-name'),貨物L:v('f-cargo-l'),貨物W:v('f-cargo-w'),貨物H:v('f-cargo-h'),
+      最大重量kg:v('f-cargo-kg'),表面温度:v('f-surface-temp'),
+      荷姿:cv(['shape-0:オーバーハング','shape-1:フィルム梱包','shape-2:偏荷重']),
+      パレット種別:rv('pallet'),パレットL:v('f-pal-l'),パレットW:v('f-pal-w'),パレットH:v('f-pal-h'),
+      パレット色:v('f-pallet-color'),W1:v('f-w1'),W2:v('f-w2'),W3:v('f-w3'),H2:v('f-h2'),H3:v('f-h3'),
+    },
+    s4:{
+      搬送元ステーション:v('f-from-station'),搬送元上位システム:v('f-from-system'),
+      経由設備:v('f-via'),搬送先ステーション:v('f-to-station'),
+      搬送先保管形態:rv('storage'),段積み段数:v('f-stack-level'),保管容量:v('f-storage-cap'),
+      システム連携搬送先:v('f-to-system'),
+      搬送能力:v('f-capacity'),ライン数:v('f-lines'),
+      稼働時間:rv('wh'),稼働開始:v('f-start'),稼働終了:v('f-end'),
+      システム要件:cv(['sys-0:在庫ロケーション管理','sys-1:WMS連携','sys-2:WCS連携']),
+      システム補足:v('f-sys-detail'),
+    },
+    s5:{その他要望:v('f-other'),添付チェック:cv(['att-0:工場CAD図面','att-1:ラック設備','att-2:荷物図面'])},
+    photos:Object.fromEntries(Object.entries(photoStore).map(([k,arr])=>[k,(arr||[]).filter(Boolean).map(p=>({name:p.name,dataUrl:p.dataUrl}))])),
+    attachedFiles:(attachedFiles||[]).filter(Boolean).map(f=>({name:f.name,size:f.size,type:f.type,dataUrl:f.dataUrl})),
+  };
+}
+
+function exportJSON(){
+  const d=collectData();
+  const blob=new Blob([JSON.stringify(d,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;a.download=`AiTEN_${d.s1.顧客名||'hearing'}_${new Date().toISOString().slice(0,10)}.json`;
+  a.click();URL.revokeObjectURL(url);
+}
+
+function exportHTML(){
+  const d=collectData();
+  const rows=[
+    ['顧客名',d.s1.顧客名],['業界/業種',d.s1.業界業種],['実施場所',d.s1.実施場所],
+    ['担当者',d.s1.担当者],['メール',d.s1.メール],
+    ['運用エリア',d.s2.運用エリア],['床面仕様',d.s2.床面仕様],
+    ['目地幅(上限)',d.s2.目地幅mm?d.s2.目地幅mm+' mm':''],
+    ['段差(上限)',d.s2.段差mm?d.s2.段差mm+' mm':''],
+    ['油・液体の有無',d.s2.油液体有無],['油・液体の種類',d.s2.油液体種類],
+    ['最小通路幅',d.s2.最小通路幅mm?d.s2.最小通路幅mm+' mm':''],
+    ['高さ制限',d.s2.高さ制限mm?d.s2.高さ制限mm+' mm':''],
+    ['ネットワーク',d.s2.ネットワーク],['充電電源',d.s2.充電電源],['特殊環境',d.s2.特殊環境],
+    ['品名',d.s3.品名],[`貨物寸法`,[d.s3.貨物L,d.s3.貨物W,d.s3.貨物H].filter(Boolean).join('×')+(d.s3.貨物L?' mm':'')],
+    ['最大積載重量',d.s3.最大重量kg?d.s3.最大重量kg+' kg':''],['荷姿',d.s3.荷姿],
+    ['パレット種別',d.s3.パレット種別],
+    ['パレット外形',[d.s3.パレットL,d.s3.パレットW,d.s3.パレットH].filter(Boolean).join('×')+(d.s3.パレットL?' mm':'')],
+    ['W1(フォーク向き面幅)',d.s3.W1?d.s3.W1+' mm':''],['W2(差込口幅)',d.s3.W2?d.s3.W2+' mm':''],
+    ['W3(中桁幅)',d.s3.W3?d.s3.W3+' mm':''],['H2(差込口高さ)',d.s3.H2?d.s3.H2+' mm':''],
+    ['H3(下板厚)',d.s3.H3?d.s3.H3+' mm':''],
+    ['搬送元ステーション',d.s4.搬送元ステーション],['搬送元上位システム',d.s4.搬送元上位システム],
+    ['経由設備',d.s4.経由設備],['搬送先ステーション',d.s4.搬送先ステーション],
+    ['搬送先保管形態',d.s4.搬送先保管形態],
+    ['搬送能力',d.s4.搬送能力?d.s4.搬送能力+' palet/h'+(d.s4.ライン数?' × '+d.s4.ライン数+' ライン':''):''],
+    ['稼働時間',d.s4.稼働時間],['システム要件',d.s4.システム要件],
+    ['その他要望',d.s5.その他要望],['添付チェック',d.s5.添付チェック],
+  ].filter(r=>r[1]);
+
+  const allPhotos=[];
+  Object.entries(d.photos||{}).forEach(([,arr])=>arr.forEach(p=>allPhotos.push(p)));
+  const photoHtml=allPhotos.length?`<h2 style="margin:28px 0 12px;font-size:16px;border-bottom:2px solid #1C1C1E;padding-bottom:6px">📷 添付写真</h2><div style="display:flex;flex-wrap:wrap;gap:8px">${allPhotos.map(p=>`<img src="${p.dataUrl}" style="width:110px;height:110px;object-fit:cover;border-radius:8px;border:1px solid #e4e4e7" title="${p.name}">`).join('')}</div>`:'';
+  const filesHtml=d.attachedFiles.length?`<h2 style="margin:28px 0 12px;font-size:16px;border-bottom:2px solid #1C1C1E;padding-bottom:6px">📎 添付ファイル</h2><ul style="list-style:none;padding:0">${d.attachedFiles.map(f=>`<li style="padding:7px 12px;background:#f7f7f8;border-radius:6px;margin-bottom:5px;font-size:13px">${f.name} <span style="color:#8a8a8e">(${(f.size/1024).toFixed(0)} KB)</span></li>`).join('')}</ul>`:'';
+
+  const html=`<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><title>AiTEN ヒアリングシート — ${d.s1.顧客名||'記入内容'}</title><style>body{font-family:-apple-system,BlinkMacSystemFont,'Hiragino Kaku Gothic ProN',sans-serif;max-width:720px;margin:40px auto;padding:24px;color:#1C1C1E}h1{font-size:22px;font-weight:800;letter-spacing:-.5px;border-bottom:3px solid #1C1C1E;padding-bottom:10px;margin-bottom:6px}.meta{color:#8a8a8e;font-size:12px;margin-bottom:24px}table{width:100%;border-collapse:collapse;margin-bottom:20px}th{background:#f7f7f8;padding:8px 12px;text-align:left;color:#8a8a8e;font-size:11px;text-transform:uppercase;letter-spacing:.5px;width:36%}td{padding:9px 12px;border-bottom:1px solid #f0f0f2;font-size:13px;vertical-align:top;white-space:pre-wrap}@media print{body{margin:10px}}</style></head><body><h1>AiTEN 受注前ヒアリングシート</h1><div class="meta">エクスポート日時：${new Date().toLocaleString('ja-JP')} | 顧客：${d.s1.顧客名||'—'}</div><table><tr><th>項目</th><th>入力内容</th></tr>${rows.map(r=>`<tr><td><strong>${r[0]}</strong></td><td>${String(r[1]).replace(/\n/g,'<br>')}</td></tr>`).join('')}</table>${photoHtml}${filesHtml}</body></html>`;
+  const blob=new Blob([html],{type:'text/html'});
+  const url=URL.createObjectURL(blob);
+  const win=window.open(url,'_blank');
+  if(win) setTimeout(()=>win.print(),700);
+  setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+</script>
+</body>
+</html>
